@@ -23,10 +23,10 @@ public sealed class ReportDraftController(ReportDraftService drafts) : Controlle
     public async Task<IActionResult> GenerateReportDraft(long visitId, CancellationToken token)
     {
         var actor = FieldActor.From(User);
-        if (!actor.IsAgronomist || actor.IsAdmin) return Forbid();
+        if (!actor.IsAgronomist && !actor.IsAdmin) return Forbid();
         try
         {
-            return Ok(await drafts.GenerateAsync(actor.Id, visitId, token));
+            return Ok(await drafts.GenerateAsync(actor.Id, visitId, token, actor.IsAdmin));
         }
         catch (ReportDraftException error)
         {
