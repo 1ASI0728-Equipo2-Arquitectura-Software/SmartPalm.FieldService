@@ -136,15 +136,15 @@ public class FieldApiContainerTests : IAsyncLifetime
         var beforeVisits = await ScalarAsync("SELECT COUNT(*) FROM field.field_visits");
         var beforeInspections = await ScalarAsync("SELECT COUNT(*) FROM field.field_inspections");
         var beforeOutbox = await ScalarAsync("SELECT COUNT(*) FROM field.outbox_messages");
-        foreach (var role in new[] { "Administrator", "PalmGrower" })
+        foreach (var (role, expected) in new[] { ("Administrator", HttpStatusCode.NotFound), ("PalmGrower", HttpStatusCode.Forbidden) })
         {
             var jwt = new JwtSecurityToken("tests", "tests", [new Claim("sub", "77"), new Claim("role", role)],
                 expires: DateTime.UtcNow.AddHours(1), signingCredentials: new SigningCredentials(
                     new SymmetricSecurityKey(Encoding.UTF8.GetBytes("field-tests-signing-key-with-at-least-32-characters")), SecurityAlgorithms.HmacSha256));
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(jwt));
             using var response = await client.PostAsync("/api/v1/field/visits/123/report-draft", null);
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.Equal(string.Empty, await response.Content.ReadAsStringAsync());
+            Assert.Equal(expected, response.StatusCode);
+            if (expected == HttpStatusCode.Forbidden) Assert.Equal(string.Empty, await response.Content.ReadAsStringAsync());
         }
         Assert.Equal(beforeVisits, await ScalarAsync("SELECT COUNT(*) FROM field.field_visits"));
         Assert.Equal(beforeInspections, await ScalarAsync("SELECT COUNT(*) FROM field.field_inspections"));

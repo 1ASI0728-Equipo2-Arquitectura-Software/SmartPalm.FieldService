@@ -8,7 +8,6 @@ namespace SmartPalm.FieldService.API.Tests.Domain;
 public class ReportDraftTests
 {
     [Theory]
-    [InlineData("Administrator")]
     [InlineData("PalmGrower")]
     public async Task ReportDraft_RejectsOtherRolesBeforeAccessingData(string role)
     {

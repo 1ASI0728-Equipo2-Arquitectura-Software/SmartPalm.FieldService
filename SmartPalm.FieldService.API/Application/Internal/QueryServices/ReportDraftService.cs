@@ -21,14 +21,14 @@ public sealed class ReportDraftService(
     private const int MaxObservations = 30;
     private const int MaxObservationLength = 600;
 
-    public async Task<ReportDraftResult> GenerateAsync(long actorId, long visitId, CancellationToken token)
+    public async Task<ReportDraftResult> GenerateAsync(long actorId, long visitId, CancellationToken token, bool isAdmin = false)
     {
         var visit = await visits.FindAsync(visitId, token)
             ?? throw new ReportDraftException(ReportDraftFailure.NotFound);
-        if (visit.AgronomistId != actorId
-            || !string.Equals((await projections.FindUserAsync(actorId, token))?.Role, "Agronomist", StringComparison.OrdinalIgnoreCase)
-            || (await projections.FindPlantationAsync(visit.PlantationId, token))?.Active != true
-            || !await projections.HasAffiliationAsync(actorId, visit.PlantationId, token))
+        if ((await projections.FindPlantationAsync(visit.PlantationId, token))?.Active != true
+            || (!isAdmin && (visit.AgronomistId != actorId
+                || !string.Equals((await projections.FindUserAsync(actorId, token))?.Role, "Agronomist", StringComparison.OrdinalIgnoreCase)
+                || !await projections.HasAffiliationAsync(actorId, visit.PlantationId, token))))
             throw new ReportDraftException(ReportDraftFailure.Forbidden);
         if (visit.Status != VisitStatus.Completed)
             throw new ReportDraftException(ReportDraftFailure.VisitNotCompleted);
