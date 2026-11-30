@@ -56,6 +56,16 @@ public class FieldVisitCommandServiceTests
         Assert.Equal(1, fixture.Saves);
     }
 
+    [Fact]
+    public async Task DeleteVisit_RemovesExistingVisit()
+    {
+        var fixture = new Fixture("Administrator", false);
+        var deleted = await fixture.Service.HandleAsync(new DeleteVisitCommand(1), CancellationToken.None);
+        Assert.True(deleted);
+        Assert.Equal(1, fixture.RemovedVisits);
+        Assert.Equal(1, fixture.Saves);
+    }
+
     private sealed class Fixture : IFieldVisitRepository, IFieldInspectionRepository, IFieldProjectionRepository, IUnitOfWork, IIntegrationEventWriter
     {
         private readonly string role;
@@ -63,6 +73,7 @@ public class FieldVisitCommandServiceTests
         public int Saves { get; private set; }
         public int Events { get; private set; }
         public int InspectionChecks { get; private set; }
+        public int RemovedVisits { get; private set; }
         public FieldVisitCommandService Service { get; }
         public Fixture(string role, bool start)
         {
@@ -82,11 +93,13 @@ public class FieldVisitCommandServiceTests
         public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken token) => operation(token);
         public void Enqueue(string eventType, object payload) => Events++;
         public void Add(FieldVisit visit) => throw new NotSupportedException();
+        public void Remove(FieldVisit visit) => RemovedVisits++;
         public Task<IReadOnlyList<FieldVisit>> ListAsync(long? agronomistId, long? plantationId, VisitStatus? status, DateOnly? from, DateOnly? to, CancellationToken token) => throw new NotSupportedException();
         Task<FieldInspection?> IFieldInspectionRepository.FindAsync(long id, CancellationToken token) => throw new NotSupportedException();
         public Task<FieldInspection?> FindByClientReferenceAsync(Guid id, CancellationToken token) => throw new NotSupportedException();
         public Task<IReadOnlyList<FieldInspection>> ListByPlantationAsync(long id, long? sector, DateTime? from, DateTime? to, CancellationToken token) => throw new NotSupportedException();
         public void Add(FieldInspection inspection) => throw new NotSupportedException();
+        public void Remove(FieldInspection inspection) => throw new NotSupportedException();
         public Task<SectorProjection?> FindSectorAsync(long id, CancellationToken token) => throw new NotSupportedException();
         public Task<AlertProjection?> FindAlertAsync(long id, CancellationToken token) => throw new NotSupportedException();
         public Task<RecommendationProjection?> FindRecommendationAsync(long id, CancellationToken token) => throw new NotSupportedException();

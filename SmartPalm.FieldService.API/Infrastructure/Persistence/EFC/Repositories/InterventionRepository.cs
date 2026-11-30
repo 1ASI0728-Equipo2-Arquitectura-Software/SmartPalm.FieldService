@@ -12,4 +12,5 @@ internal class InterventionRepository(FieldDbContext db) : IInterventionReposito
     public async Task<IReadOnlyList<AgronomicIntervention>> ListBySectorAsync(long id, CancellationToken t) => await db.Interventions.AsNoTracking().Where(x => x.SectorId == id).OrderByDescending(x => x.ExecutedAtUtc).ToArrayAsync(t);
     public async Task<IReadOnlyList<AgronomicIntervention>> ListByRecommendationAsync(long id, CancellationToken t) => await db.Interventions.AsNoTracking().Where(x => x.OriginRecommendationId == id).OrderByDescending(x => x.ExecutedAtUtc).ToArrayAsync(t);
     public void Add(AgronomicIntervention x) => db.Interventions.Add(x);
+    public void Remove(AgronomicIntervention x) => db.Interventions.Remove(x);
 }
