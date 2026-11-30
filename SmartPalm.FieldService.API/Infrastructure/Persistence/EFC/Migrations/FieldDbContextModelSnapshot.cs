@@ -413,8 +413,7 @@ namespace SmartPalm.FieldService.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
+                        .HasColumnType("text")
                         .HasColumnName("content");
 
                     b.Property<bool>("Published")
