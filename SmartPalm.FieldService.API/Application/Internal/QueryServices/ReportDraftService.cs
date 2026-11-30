@@ -1,3 +1,4 @@
+using SmartPalm.FieldService.Application.DomainServices;
 using SmartPalm.FieldService.Application.Ports;
 using SmartPalm.FieldService.Domain.Model.ValueObjects;
 using SmartPalm.FieldService.Domain.Repositories;
@@ -16,7 +17,8 @@ public sealed class ReportDraftService(
     IFieldProjectionRepository projections,
     IReportDraftEvidenceRepository evidence,
     IReportDraftProvider provider,
-    ISoilMoistureReader moisture)
+    ISoilMoistureReader moisture,
+    FieldAuthorizationService? authorization = null)
 {
     private const int MaxObservations = 30;
     private const int MaxObservationLength = 600;
@@ -25,10 +27,13 @@ public sealed class ReportDraftService(
     {
         var visit = await visits.FindAsync(visitId, token)
             ?? throw new ReportDraftException(ReportDraftFailure.NotFound);
+        var hasAffiliation = isAdmin || (authorization is not null
+            ? await authorization.HasOrSyncAffiliationAsync(actorId, visit.PlantationId, token)
+            : await projections.HasAffiliationAsync(actorId, visit.PlantationId, token));
         if ((await projections.FindPlantationAsync(visit.PlantationId, token))?.Active != true
             || (!isAdmin && (visit.AgronomistId != actorId
                 || !string.Equals((await projections.FindUserAsync(actorId, token))?.Role, "Agronomist", StringComparison.OrdinalIgnoreCase)
-                || !await projections.HasAffiliationAsync(actorId, visit.PlantationId, token))))
+                || !hasAffiliation)))
             throw new ReportDraftException(ReportDraftFailure.Forbidden);
         if (visit.Status != VisitStatus.Completed)
             throw new ReportDraftException(ReportDraftFailure.VisitNotCompleted);
