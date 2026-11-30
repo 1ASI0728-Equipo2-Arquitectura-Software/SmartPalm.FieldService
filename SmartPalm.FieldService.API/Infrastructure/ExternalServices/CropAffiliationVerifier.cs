@@ -19,14 +19,19 @@ public sealed class CropAffiliationVerifier(
         token.ThrowIfCancellationRequested();
         if (agronomistId <= 0 || plantationId <= 0) return null;
 
-        using var request = CreateRequest($"api/v1/agronomists/{agronomistId}/plantations");
+        using var request = CreateRequest($"api/v1/agronomists/{agronomistId}/plantation-affiliations");
         if (request is null) return null;
 
         try
         {
             using var client = clients.CreateClient(ClientName);
             using var response = await client.SendAsync(request, token);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning("CropService returned {StatusCode} verifying agronomist {AgronomistId} affiliation to plantation {PlantationId}.",
+                    (int)response.StatusCode, agronomistId, plantationId);
+                return null;
+            }
 
             await using var stream = await response.Content.ReadAsStreamAsync(token);
             var rows = await JsonSerializer.DeserializeAsync<AffiliationRow[]>(stream, JsonOptions, token);
