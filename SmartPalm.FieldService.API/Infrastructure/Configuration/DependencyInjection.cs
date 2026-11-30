@@ -22,6 +22,12 @@ public static class DependencyInjection
         services.AddScoped<FieldAuthorizationService>(); services.AddSingleton<FieldAccessPolicy>(); services.AddSingleton<InterventionTraceabilityService>();
         services.AddScoped<IFieldVisitCommandService, FieldVisitCommandService>(); services.AddScoped<IFieldVisitQueryService, FieldVisitQueryService>(); services.AddScoped<IFieldInspectionCommandService, FieldInspectionCommandService>(); services.AddScoped<IFieldInspectionQueryService, FieldInspectionQueryService>(); services.AddScoped<IInterventionCommandService, InterventionCommandService>(); services.AddScoped<IInterventionQueryService, InterventionQueryService>();
         services.AddHttpContextAccessor();
+        services.AddScoped<ICropAffiliationVerifier, CropAffiliationVerifier>();
+        services.AddHttpClient(CropAffiliationVerifier.ClientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(5);
+            client.MaxResponseContentBufferSize = 1024 * 1024;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddScoped<ISoilMoistureReader, IngestionSoilMoistureReader>();
         services.AddHttpClient(IngestionSoilMoistureReader.ClientName, client =>
         {
