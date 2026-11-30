@@ -15,7 +15,10 @@ internal class FieldProjectionRepository(FieldDbContext db) : IFieldProjectionRe
     public async Task<UserProjection> GetOrCreateUserAsync(long id, CancellationToken t) => await db.Users.FindAsync([id], t) ?? Add(db.Users, new UserProjection { UserId = id });
     public async Task<PlantationProjection> GetOrCreatePlantationAsync(long id, CancellationToken t) => await db.Plantations.FindAsync([id], t) ?? Add(db.Plantations, new PlantationProjection { PlantationId = id });
     public async Task<SectorProjection> GetOrCreateSectorAsync(long id, CancellationToken t) => await db.Sectors.FindAsync([id], t) ?? Add(db.Sectors, new SectorProjection { SectorId = id });
-    public async Task<AgronomistAffiliationProjection> GetOrCreateAffiliationAsync(long id, long agronomistId, long plantationId, CancellationToken t) => await db.Affiliations.FindAsync([id], t) ?? Add(db.Affiliations, new AgronomistAffiliationProjection { AffiliationId = id, AgronomistId = agronomistId, PlantationId = plantationId });
+    public async Task<AgronomistAffiliationProjection> GetOrCreateAffiliationAsync(long id, long agronomistId, long plantationId, CancellationToken t) =>
+        await db.Affiliations.FindAsync([id], t)
+        ?? await db.Affiliations.FirstOrDefaultAsync(x => x.AgronomistId == agronomistId && x.PlantationId == plantationId, t)
+        ?? Add(db.Affiliations, new AgronomistAffiliationProjection { AffiliationId = id, AgronomistId = agronomistId, PlantationId = plantationId });
     public async Task<IReadOnlyList<AgronomistAffiliationProjection>> ListAffiliationsAsync(long agronomistId, long plantationId, CancellationToken t) => await db.Affiliations.Where(x => x.AgronomistId == agronomistId && x.PlantationId == plantationId).ToArrayAsync(t);
     public async Task<AlertProjection> GetOrCreateAlertAsync(long id, CancellationToken t) => await db.Alerts.FindAsync([id], t) ?? Add(db.Alerts, new AlertProjection { AlertId = id });
     public async Task<RecommendationProjection> GetOrCreateRecommendationAsync(long id, CancellationToken t) => await db.Recommendations.FindAsync([id], t) ?? Add(db.Recommendations, new RecommendationProjection { RecommendationId = id });
