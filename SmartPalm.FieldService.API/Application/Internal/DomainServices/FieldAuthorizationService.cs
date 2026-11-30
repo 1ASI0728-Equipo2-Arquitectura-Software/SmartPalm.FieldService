@@ -51,7 +51,7 @@ public class FieldAuthorizationService(
         policy.EnsurePlantationAccess(plantation, admin || affiliated || (grower && owns));
     }
 
-    private async Task<bool> HasOrSyncAffiliationAsync(long agronomistId, long plantationId, CancellationToken token)
+    public async Task<bool> HasOrSyncAffiliationAsync(long agronomistId, long plantationId, CancellationToken token)
     {
         if (await projections.HasAffiliationAsync(agronomistId, plantationId, token)) return true;
         if (cropVerifier is null) return false;
