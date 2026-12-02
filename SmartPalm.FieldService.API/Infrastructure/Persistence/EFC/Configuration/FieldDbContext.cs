@@ -24,7 +24,7 @@ public class FieldDbContext(DbContextOptions<FieldDbContext> options) : DbContex
         b.Entity<SectorProjection>(e => { e.ToTable("sector_projections"); e.HasKey(x => x.SectorId); e.Property(x => x.Name).HasMaxLength(200).IsRequired(); e.HasIndex(x => x.PlantationId); });
         b.Entity<AgronomistAffiliationProjection>(e => { e.ToTable("agronomist_affiliation_projections"); e.HasKey(x => x.AffiliationId); e.HasIndex(x => new { x.AgronomistId, x.PlantationId }).IsUnique(); });
         b.Entity<AlertProjection>(e => { e.ToTable("alert_projections"); e.HasKey(x => x.AlertId); e.Property(x => x.Status).HasMaxLength(20).IsRequired(); e.HasIndex(x => x.SectorId); });
-        b.Entity<RecommendationProjection>(e => { e.ToTable("recommendation_projections"); e.HasKey(x => x.RecommendationId); e.Property(x => x.Content).HasMaxLength(500).IsRequired(); e.HasIndex(x => x.SectorId); });
+        b.Entity<RecommendationProjection>(e => { e.ToTable("recommendation_projections"); e.HasKey(x => x.RecommendationId); e.Property(x => x.Content).HasColumnType("text").IsRequired(); e.HasIndex(x => x.SectorId); });
         b.Entity<InboxMessage>(e => { e.ToTable("inbox_messages"); e.HasKey(x => x.Id); e.Property(x => x.EventType).HasMaxLength(200).IsRequired(); });
         b.Entity<OutboxMessage>(e => { e.ToTable("outbox_messages"); e.HasKey(x => x.Id); e.Property(x => x.EventType).HasMaxLength(200).IsRequired(); e.Property(x => x.Content).HasColumnType("jsonb").IsRequired(); e.Property(x => x.Error).HasMaxLength(2000); e.HasIndex(x => new { x.ProcessedOnUtc, x.OccurredOnUtc }); });
     }
